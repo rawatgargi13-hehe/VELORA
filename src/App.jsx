@@ -10,6 +10,8 @@ import OrderSuccess from "./OrderSuccess";
 import OrderHistory from "./OrderHistory";
 import "./App.css";
 
+const API_URL = "https://velora-backend-0mq3.onrender.com";
+
 const imageUrl = (id, width = 900) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=85`;
 
@@ -125,7 +127,6 @@ function ProductImage({ src, alt, category }) {
   );
 }
 
-
 export default function App() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [search, setSearch] = useState("");
@@ -151,12 +152,13 @@ export default function App() {
     sessionStorage.getItem("veloraUser") || "null"
   );
 
+  // Fetch saved orders for the logged-in user.
   const fetchOrders = async () => {
     const token = sessionStorage.getItem("veloraToken");
     if (!token) return;
 
     try {
-      const response = await fetch("http://https://velora-backend-0mq3.onrender.com/api/orders", {
+      const response = await fetch(`${API_URL}/api/orders`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -183,6 +185,7 @@ export default function App() {
     }
   };
 
+  // Login and signup.
   const handleAuthSubmit = async (e) => {
     e.preventDefault();
     setAuthError("");
@@ -198,7 +201,7 @@ export default function App() {
       const endpoint = isLogin ? "login" : "signup";
 
       const response = await fetch(
-        `http://https://velora-backend-0mq3.onrender.com/api/auth/${endpoint}`,
+        `${API_URL}/api/auth/${endpoint}`,
         {
           method: "POST",
           headers: {
@@ -224,6 +227,7 @@ export default function App() {
 
       sessionStorage.setItem("veloraToken", data.token);
       sessionStorage.setItem("veloraUser", JSON.stringify(data.user));
+
       window.location.reload();
     } catch (error) {
       setAuthError(error.message);
@@ -232,8 +236,8 @@ export default function App() {
     }
   };
 
+  // Search, category and wishlist filters.
   const visibleProducts = useMemo(() => {
-
     return products.filter((product) => {
       const matchesCategory =
         activeCategory === "All" ||
@@ -309,77 +313,77 @@ export default function App() {
     sessionStorage.removeItem("veloraUser");
     window.location.reload();
   };
- 
-const handlePlaceOrder = async (order) => {
-  if (order.payment === "ONLINE") {
-    alert("Online payment is not connected yet. Please select Cash on Delivery.");
-    return;
-  }
 
-  const token = sessionStorage.getItem("veloraToken");
+  // Save an order to the backend.
+  const handlePlaceOrder = async (order) => {
+    if (order.payment === "ONLINE") {
+      alert("Online payment is not connected yet. Please select Cash on Delivery.");
+      return;
+    }
 
-  if (!token) {
-    alert("Please log in before placing your order.");
-    return;
-  }
+    const token = sessionStorage.getItem("veloraToken");
 
-  try {
-    const formattedAddress = [
-      order.address.name,
-      order.address.phone,
-      order.address.email,
-      order.address.street,
-      order.address.city,
-      order.address.pincode
-    ].join(", ");
+    if (!token) {
+      alert("Please log in before placing your order.");
+      return;
+    }
 
-    const response = await fetch("http://https://velora-backend-0mq3.onrender.com/api/orders", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`
-      },
-      body: JSON.stringify({
-        items: order.items.map((item) => ({
-          productId: String(item.id || item.cartId),
-          name: item.name,
-          price: item.price,
-          quantity: item.quantity
-        })),
+    try {
+      const formattedAddress = [
+        order.address.name,
+        order.address.phone,
+        order.address.email,
+        order.address.street,
+        order.address.city,
+        order.address.pincode
+      ].join(", ");
+
+      const response = await fetch(`${API_URL}/api/orders`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          items: order.items.map((item) => ({
+            productId: String(item.id || item.cartId),
+            name: item.name,
+            price: item.price,
+            quantity: item.quantity
+          })),
+          total: order.total,
+          address: formattedAddress,
+          payment: order.payment
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to save order.");
+      }
+
+      const newOrder = {
+        id: data.order._id,
+        date: new Date(data.order.createdAt).toLocaleDateString("en-IN"),
+        items: order.items,
         total: order.total,
         address: formattedAddress,
         payment: order.payment
-      })
-    });
+      };
 
-    const data = await response.json();
+      setOrders((previousOrders) => [newOrder, ...previousOrders]);
 
-    if (!response.ok) {
-      throw new Error(data.message || "Unable to save order.");
+      setCart([]);
+      setShowCheckout(false);
+      setShowCart(false);
+      setShowSuccess(true);
+
+    } catch (error) {
+      alert(error.message || "Something went wrong while placing your order.");
     }
+  };
 
-    const newOrder = {
-      id: data.order._id,
-      date: new Date(data.order.createdAt).toLocaleDateString("en-IN"),
-      items: order.items,
-      total: order.total,
-      address: formattedAddress,
-      payment: order.payment
-    };
-
-    setOrders((previousOrders) => [newOrder, ...previousOrders]);
-
-    setCart([]);
-    setShowCheckout(false);
-    setShowCart(false);
-    setShowSuccess(true);
-
-  } catch (error) {
-    alert(error.message || "Something went wrong while placing your order.");
-  }
-};
-
- 
   const selectCategory = (name) => {
     setSelectedProduct(null);
     setActiveCategory(name);
@@ -389,142 +393,150 @@ const handlePlaceOrder = async (order) => {
       behavior: "smooth"
     });
   };
+
+  // Login screen.
   if (!user) {
-  return (
-    <main className="main-layout">
-      <section className="campaign">
-        <img
-          className="campaign-image"
-          src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1400&q=90"
-          alt="Fashion collection"
-        />
+    return (
+      <main className="main-layout">
+        <section className="campaign">
+          <img
+            className="campaign-image"
+            src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1400&q=90"
+            alt="Fashion collection"
+          />
 
-        <div className="image-overlay"></div>
+          <div className="image-overlay"></div>
 
-        <div className="campaign-copy">
-          <p>VELORA — STYLE BEYOND BOUNDARIES</p>
-          <h1>Dress like you mean it.</h1>
-          <span>Discover your own definition of style.</span>
-        </div>
-      </section>
-
-      <section className="login-area">
-        <div className="login-card">
-          <h2>VELORA</h2>
-          <p className="auth-subtitle">
-            Your world of style begins here.
-          </p>
-
-          <div className="auth-tabs">
-            <button
-              type="button"
-              className={isLogin ? "active" : ""}
-              onClick={() => {
-                setIsLogin(true);
-                setAuthError("");
-              }}
-            >
-              LOGIN
-            </button>
-
-            <button
-              type="button"
-              className={!isLogin ? "active" : ""}
-              onClick={() => {
-                setIsLogin(false);
-                setAuthError("");
-              }}
-            >
-              SIGN UP
-            </button>
+          <div className="campaign-copy">
+            <p>VELORA — STYLE BEYOND BOUNDARIES</p>
+            <h1>Dress like you mean it.</h1>
+            <span>Discover your own definition of style.</span>
           </div>
+        </section>
 
-          <form onSubmit={handleAuthSubmit}>
-            {!isLogin && (
-              <input
-                type="text"
-                placeholder="Full Name"
-                value={authName}
-                onChange={(e) => setAuthName(e.target.value)}
-              />
-            )}
+        <section className="login-area">
+          <div className="login-card">
+            <h2>VELORA</h2>
+            <p className="auth-subtitle">
+              Your world of style begins here.
+            </p>
 
-            <input
-              type="email"
-              placeholder="Email Address"
-              value={authEmail}
-              onChange={(e) => setAuthEmail(e.target.value)}
-            />
-
-            <div className="password-field">
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder="Password"
-                value={authPassword}
-                onChange={(e) => setAuthPassword(e.target.value)}
-              />
+            <div className="auth-tabs">
+              <button
+                type="button"
+                className={isLogin ? "active" : ""}
+                onClick={() => {
+                  setIsLogin(true);
+                  setAuthError("");
+                }}
+              >
+                LOGIN
+              </button>
 
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
+                className={!isLogin ? "active" : ""}
+                onClick={() => {
+                  setIsLogin(false);
+                  setAuthError("");
+                }}
               >
-                {showPassword ? "HIDE" : "SHOW"}
+                SIGN UP
               </button>
             </div>
 
-            {authError && (
-              <p className="auth-error">{authError}</p>
-            )}
+            <form onSubmit={handleAuthSubmit}>
+              {!isLogin && (
+                <input
+                  type="text"
+                  placeholder="Full Name"
+                  value={authName}
+                  onChange={(e) => setAuthName(e.target.value)}
+                />
+              )}
 
-            <button
-              type="submit"
-              className="auth-submit"
-              disabled={authLoading}
-            >
-              {authLoading
-                ? "PLEASE WAIT..."
-                : isLogin
-                ? "SIGN IN"
-                : "CREATE ACCOUNT"}
-            </button>
-          </form>
+              <input
+                type="email"
+                placeholder="Email Address"
+                value={authEmail}
+                onChange={(e) => setAuthEmail(e.target.value)}
+              />
 
-          <p className="auth-footer">
-            By continuing, you agree to our Terms & Privacy Policy.
-          </p>
-        </div>
-      </section>
-    </main>
-  );
-}
+              <div className="password-field">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Password"
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? "HIDE" : "SHOW"}
+                </button>
+              </div>
+
+              {authError && (
+                <p className="auth-error">{authError}</p>
+              )}
+
+              <button
+                type="submit"
+                className="auth-submit"
+                disabled={authLoading}
+              >
+                {authLoading
+                  ? "PLEASE WAIT..."
+                  : isLogin
+                  ? "SIGN IN"
+                  : "CREATE ACCOUNT"}
+              </button>
+            </form>
+
+            <p className="auth-footer">
+              By continuing, you agree to our Terms & Privacy Policy.
+            </p>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  // Order history.
   if (showHistory) {
-  return (
-    <OrderHistory
-      orders={orders}
-      onBack={() => setShowHistory(false)}
-    />
-  );
-}
+    return (
+      <OrderHistory
+        orders={orders}
+        onBack={() => setShowHistory(false)}
+      />
+    );
+  }
+
+  // Order confirmation.
   if (showSuccess) {
-  return (
-    <OrderSuccess
-      onContinueShopping={() => {
-        setShowSuccess(false);
-        setActiveCategory("All");
-        setSelectedProduct(null);
-      }}
-    />
-  );
-}
+    return (
+      <OrderSuccess
+        onContinueShopping={() => {
+          setShowSuccess(false);
+          setActiveCategory("All");
+          setSelectedProduct(null);
+        }}
+      />
+    );
+  }
+
+  // Checkout.
   if (showCheckout) {
-  return (
-    <Checkout
-      cart={cart}
-      onBack={() => setShowCheckout(false)}
-      onPlaceOrder={handlePlaceOrder}
-    />
-  );
-}
+    return (
+      <Checkout
+        cart={cart}
+        onBack={() => setShowCheckout(false)}
+        onPlaceOrder={handlePlaceOrder}
+      />
+    );
+  }
 
   return (
     <div className="shop-page">
@@ -596,12 +608,13 @@ const handlePlaceOrder = async (order) => {
               </span>
             )}
           </button>
-                    <button
+
+          <button
             className="logout-action"
-           onClick={() => {
-  fetchOrders();
-  setShowHistory(true);
-}}
+            onClick={async () => {
+              await fetchOrders();
+              setShowHistory(true);
+            }}
           >
             <span>My Orders</span>
           </button>
@@ -962,14 +975,14 @@ const handlePlaceOrder = async (order) => {
                     Shipping and taxes are calculated at checkout.
                   </p>
 
-               <button
-  onClick={() => {
-    setShowCart(false);
-    setShowCheckout(true);
-  }}
->
-  CHECKOUT <ArrowRight size={16} />
-</button>
+                  <button
+                    onClick={() => {
+                      setShowCart(false);
+                      setShowCheckout(true);
+                    }}
+                  >
+                    CHECKOUT <ArrowRight size={16} />
+                  </button>
                 </div>
               </>
             )}
@@ -979,3 +992,4 @@ const handlePlaceOrder = async (order) => {
     </div>
   );
 }
+
