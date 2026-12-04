@@ -156,7 +156,7 @@ export default function App() {
     if (!token) return;
 
     try {
-      const response = await fetch("http://localhost:5000/api/orders", {
+      const response = await fetch("http://https://velora-backend-0mq3.onrender.com/api/orders", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -198,7 +198,7 @@ export default function App() {
       const endpoint = isLogin ? "login" : "signup";
 
       const response = await fetch(
-        `http://localhost:5000/api/auth/${endpoint}`,
+        `http://https://velora-backend-0mq3.onrender.com/api/auth/${endpoint}`,
         {
           method: "POST",
           headers: {
@@ -333,7 +333,7 @@ const handlePlaceOrder = async (order) => {
       order.address.pincode
     ].join(", ");
 
-    const response = await fetch("http://localhost:5000/api/orders", {
+    const response = await fetch("http://https://velora-backend-0mq3.onrender.com/api/orders", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
