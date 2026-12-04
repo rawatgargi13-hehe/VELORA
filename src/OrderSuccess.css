@@ -1,0 +1,78 @@
+.success-page {
+  min-height: 100vh;
+  background: #faf7f3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px;
+}
+
+.success-card {
+  background: white;
+  max-width: 600px;
+  width: 100%;
+  padding: 65px 45px;
+  text-align: center;
+  border: 1px solid #eee5de;
+}
+
+.success-icon {
+  color: #8b6658;
+  margin-bottom: 20px;
+}
+
+.success-brand {
+  letter-spacing: 5px;
+  color: #a77c68;
+  font-size: 13px;
+}
+
+.success-card h1 {
+  font-size: 38px;
+  font-weight: 500;
+  color: #3d2922;
+  margin: 15px 0;
+}
+
+.success-message {
+  color: #81736c;
+  line-height: 1.8;
+}
+
+.success-divider {
+  height: 1px;
+  background: #eee5de;
+  margin: 30px 0;
+}
+
+.success-thanks {
+  color: #9b8174;
+  font-size: 14px;
+}
+
+.success-card button {
+  margin-top: 30px;
+  padding: 16px 25px;
+  background: #3d2922;
+  color: white;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  letter-spacing: 1px;
+}
+
+.success-card button:hover {
+  background: #765448;
+}
+
+@media (max-width: 600px) {
+  .success-card {
+    padding: 45px 22px;
+  }
+
+  .success-card h1 {
+    font-size: 30px;
+  }
+}

@@ -1,0 +1,108 @@
+
+.history-page {
+  min-height: 100vh;
+  padding: 45px 8%;
+  background: #f8f5f0;
+  color: #3d2923;
+}
+
+.history-back {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: none;
+  background: transparent;
+  color: #68483d;
+  cursor: pointer;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.history-heading {
+  margin: 55px 0 35px;
+}
+
+.history-heading p {
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: #a17b6d;
+}
+
+.history-heading h1 {
+  margin: 12px 0;
+  font-size: 46px;
+  font-family: Georgia, serif;
+  font-weight: 400;
+}
+
+.history-heading span {
+  color: #8b7770;
+  font-size: 14px;
+}
+
+.history-empty {
+  padding: 65px 20px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #eadfd8;
+}
+
+.history-empty h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+}
+
+.history-empty p {
+  color: #8b7770;
+  font-size: 14px;
+}
+
+.history-list {
+  display: grid;
+  gap: 22px;
+}
+
+.history-card {
+  padding: 25px;
+  background: #fff;
+  border: 1px solid #eadfd8;
+}
+
+.history-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #eee5df;
+}
+
+.history-card-heading div {
+  display: grid;
+  gap: 5px;
+}
+
+.history-card-heading small {
+  color: #8b7770;
+}
+
+.history-status {
+  margin-left: auto;
+  color: #66815d;
+  font-size: 12px;
+}
+
+.history-product,
+.history-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 13px 0;
+  font-size: 14px;
+}
+
+.history-total {
+  margin-top: 10px;
+  padding-top: 18px;
+  border-top: 1px solid #eee5df;
+  font-size: 16px;
+}
